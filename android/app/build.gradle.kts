@@ -21,8 +21,8 @@ android {
         applicationId = "app.reocom"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.0.1"
+        versionCode = 5
+        versionName = "1.1.0"
     }
     // Release builds are signed with the key in android/signing/ (never committed, see .gitignore): an update only installs over
     // the app when it is signed with the same key, so the key must be kept and backed up. Without it, release stays unsigned.

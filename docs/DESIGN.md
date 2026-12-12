@@ -14,14 +14,15 @@ Target: **about 3 seconds from tap to being heard** (an estimate, to be measured
 - A background service on the phone. The Home Assistant Companion app delivers the notification.
 - iPhone support, in the first version.
 
-## Standalone use (planned)
+## Standalone use
 
-The app will also have a manual "add camera" option: enter the doorbell's address, user and password
-by hand, and use the call screen without Home Assistant. No notifications, pairing, quick replies or
-buttons come with it; it is the same live video and two-way talk, opened from the app itself. This
-keeps the app useful to people without Home Assistant, and it needs no new work in the call screen
-(the details already come from the same place as a paired doorbell's). It is still one doorbell at a
-time, not a device list.
+The app also has a manual "add camera" option (*Settings, Add a camera*): enter the doorbell's address,
+user and password by hand, and use the call screen without Home Assistant. No notifications, pairing,
+quick options or ring screen come with it; it is the same live video and two-way talk, opened from the
+app itself. This keeps the app useful to people without Home Assistant, and it needs no separate call
+screen: a camera added by hand is stored like a paired doorbell's package (the same JSON), sealed with a
+key made on the phone instead of one shared with Home Assistant. It is still one doorbell at a time, not a
+device list.
 
 ## Overview
 
@@ -167,7 +168,7 @@ enough). APKs are published with its releases.
 3. **Pairing and encryption,** quick options, ring screen, history, "answered", chime control.
 4. **Public release:** HACS metadata, signed APK, setup guide, screenshots.
 
-Milestones 0 to 4 are done in 1.0. The standalone mode above is still only planned.
+Milestones 0 to 4 are done in 1.0. The standalone mode above came with 1.1.
 
 ## Doorbell user rights
 
@@ -180,6 +181,5 @@ go to the phones in the encrypted package, so a lost phone never holds an admini
 ## Still open
 
 - What the doorbell does when two phones try to talk at once.
-- Standalone use without Home Assistant (see above).
 - A full-screen intent for the ring on a locked phone; for now the ring relies on the Companion app
   opening the app, or a notification.

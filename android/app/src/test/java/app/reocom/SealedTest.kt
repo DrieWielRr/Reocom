@@ -65,4 +65,15 @@ class SealedTest {
         val json = """{"v":1,"doorbell":"x","name":"Front door","camera":{"host":"192.0.2.10","port":9000,"user":"viewer","password":"pw"},"webhook":"w"}"""
         assertEquals(CameraConfig("x", "Front door", "192.0.2.10", 9000, "viewer", "pw"), CameraConfig.fromPackageJson(json.toByteArray()))
     }
+
+    @Test fun aCameraAddedByHandSurvivesSealingAndOpening() {
+        val json = CameraConfig.manualJson("manual-1", "Doorbell", "192.168.1.20", 9000, "viewer", "pass word")
+        val sealed = Sealed.seal(key, "local", json, nonce = ByteArray(12) { 1 })
+        assertEquals("local", Sealed.phoneId(sealed))
+        val config = CameraConfig.fromPackageJson(Sealed.open(key, sealed))
+        assertEquals(listOf("manual-1", "Doorbell", "192.168.1.20", 9000, "viewer", "pass word"), listOf(config.id, config.name, config.host, config.port, config.user, config.password))
+        assertEquals(false, config.ring)  // nothing rings without Home Assistant
+        assertEquals("", config.ha)
+        assertEquals(emptyList<QuickOption>(), config.quick)
+    }
 }

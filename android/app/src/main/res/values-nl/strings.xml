@@ -106,4 +106,15 @@
     <string name="talk_section">Praten</string>
     <string name="echo_cancel">Echo-onderdrukking</string>
     <string name="echo_cancel_help">Houdt het geluid van de deur uit je microfoon. Sommige telefoons zetten daarbij ook je stem zachter: als je slecht te horen bent bij de deur, laat dit dan uit. Werkt bij het volgende gesprek.</string>
+    <string name="manual_title">Camera toevoegen</string>
+    <string name="manual_help">Gebruik een camera rechtstreeks, zonder Home Assistant: live beeld en praten vanuit deze app. Er is geen beltoonscherm, geen melding en geen snelle optie, want die komen van Home Assistant. Het adres en de inlog van de camera blijven op deze telefoon.</string>
+    <string name="manual_name">Naam</string>
+    <string name="manual_name_default">Deurbel</string>
+    <string name="manual_address">Adres (bijvoorbeeld 192.168.1.20)</string>
+    <string name="manual_port">Poort (standaard 9000)</string>
+    <string name="manual_user">Gebruiker</string>
+    <string name="manual_password">Wachtwoord</string>
+    <string name="manual_add">Camera toevoegen</string>
+    <string name="manual_incomplete">Vul het adres, de gebruiker, het wachtwoord en een poort tussen 1 en 65535 in.</string>
+    <string name="choose_camera">Kies een camera</string>
 </resources>

@@ -107,4 +107,15 @@
     <string name="talk_section">Talking</string>
     <string name="echo_cancel">Echo cancellation</string>
     <string name="echo_cancel_help">Keeps the door\'s sound from the phone\'s speaker out of your microphone. Some phones turn your voice down as well: if you are hard to hear at the door, leave this off. Takes effect at the next call.</string>
+    <string name="manual_title">Add a camera</string>
+    <string name="manual_help">Use a camera directly, without Home Assistant: live video and two-way talk from this app. There is no ring screen, no notification and no quick option, since those come from Home Assistant. The camera\'s address and login stay on this phone.</string>
+    <string name="manual_name">Name</string>
+    <string name="manual_name_default">Doorbell</string>
+    <string name="manual_address">Address (for example 192.168.1.20)</string>
+    <string name="manual_port">Port (9000 by default)</string>
+    <string name="manual_user">User</string>
+    <string name="manual_password">Password</string>
+    <string name="manual_add">Add the camera</string>
+    <string name="manual_incomplete">Fill in the address, user, password and a port between 1 and 65535.</string>
+    <string name="choose_camera">Choose a camera</string>
 </resources>

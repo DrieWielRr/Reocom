@@ -37,11 +37,15 @@ enough that they have often left. Reocom does one thing: from the ring to talkin
   tones per event, a "silence for" timer, and playing a recorded reply.
 - **Private by design.** What the integration sends to a phone, and what the phone sends back, is
   encrypted with a key only the two of them hold.
+- **Works without Home Assistant too:** add a camera by hand (address, user, password) and you get the live
+  video and two-way talk straight from the app. The ring screen, notifications and quick options need
+  Home Assistant.
 - English and Dutch.
 
 ## Requirements
 
-- Home Assistant with the Companion app on the phone. Reocom is Android only; there is no iPhone app.
+- Home Assistant with the Companion app on the phone, for rings, notifications and quick options. Without it you
+  can still add a camera by hand in the app and use video and talk. Reocom is Android only; there is no iPhone app.
 - A Reolink video doorbell, and a user on it for Reocom. An administrator user lets the integration
   play recorded replies and change volumes; a normal user is enough for everything the phone does.
 - The phone can reach the doorbell and Home Assistant: at home, or through a VPN.

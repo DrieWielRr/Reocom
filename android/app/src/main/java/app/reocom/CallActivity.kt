@@ -70,6 +70,7 @@ class CallActivity : Activity() {
     private lateinit var emptyImage: ImageView
     private lateinit var emptyText: TextView
     private lateinit var emptyButton: Button
+    private lateinit var emptyChoices: LinearLayout  // the cameras to pick from, when the one in use has been removed
     private var currentConfig: CameraConfig? = null
     private lateinit var strip: LinearLayout
     private lateinit var signal: SignalBars
@@ -253,6 +254,7 @@ class CallActivity : Activity() {
         emptyImage = ImageView(this)
         emptyText = Ui.text(this, "", 18f, 0xCCFFFFFF.toInt()).apply { gravity = Gravity.CENTER; setPadding(dp(32), dp(20), dp(32), dp(20)) }
         emptyButton = Ui.button(this, "", Ui.Kind.PRIMARY) { }
+        emptyChoices = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         emptyView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -260,6 +262,7 @@ class CallActivity : Activity() {
             setBackgroundColor(Ui.BG)  // covers the last video frame, which the surface keeps
             addView(emptyImage, LinearLayout.LayoutParams(dp(200), dp(200)))
             addView(emptyText, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            addView(emptyChoices, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { setMargins(dp(32), 0, dp(32), dp(12)) })
             addView(emptyButton, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         }
         signal = SignalBars(this)
@@ -403,6 +406,7 @@ class CallActivity : Activity() {
         emptyImage.setImageResource(art)
         (emptyImage.drawable as? android.graphics.drawable.Animatable)?.start()  // the illustrations move: a pulse, or bars searching
         emptyText.text = message
+        emptyChoices.removeAllViews()
         emptyButton.text = action
         emptyButton.setOnClickListener { onAction() }
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -415,6 +419,19 @@ class CallActivity : Activity() {
 
     private fun showNoCamera(message: String) =
         showEmpty(R.drawable.art_no_camera_anim, message, getString(R.string.pair_phone)) { startActivity(android.content.Intent(this, PairActivity::class.java)) }
+            .also { runOnUiThread { emptyChoices.addView(Ui.button(this, getString(R.string.manual_title), Ui.Kind.TONAL) { startActivity(android.content.Intent(this, ManualCameraActivity::class.java)) }) } }
+
+    /** The camera that was in use is gone and several remain: the person picks one (or adds another). */
+    private fun showChooser(cameras: List<CameraConfig>) {
+        showEmpty(R.drawable.art_no_camera_anim, getString(R.string.choose_camera), getString(R.string.manual_title)) { startActivity(android.content.Intent(this, ManualCameraActivity::class.java)) }
+        runOnUiThread {
+            for (camera in cameras) {
+                emptyChoices.addView(Ui.button(this, camera.name, Ui.Kind.TONAL) {
+                    startActivity(android.content.Intent(this, CallActivity::class.java).putExtra(Doorbell.EXTRA_DOORBELL, camera.id).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                }, Ui.lp(context = this, bottom = 8))
+            }
+        }
+    }
 
     private fun showDisconnected(reason: String, banner: String) = runOnUiThread {
         if (ringing) { lostWhileRinging = true; return@runOnUiThread }  // the ring goes on; the connection is retried on answer
@@ -680,6 +697,7 @@ class CallActivity : Activity() {
         val config = when (val found = resolved) {
             is Doorbell.Result.Found -> found.config
             is Doorbell.Result.Failed -> { showNoCamera(found.reason); return }
+            is Doorbell.Result.Choose -> { showChooser(found.cameras); return }
             Doorbell.Result.None -> { showNoCamera(getString(R.string.not_configured)); return }
         }
         title.text = config.name
@@ -792,6 +810,12 @@ class CallActivity : Activity() {
     override fun onResume() {
         super.onResume()
         Banner.showPending(this)
+        // Back from Settings: if the doorbell in use was removed there, stop it now and pick another (the only one left, or a choice).
+        val inUse = currentConfig
+        if (inUse != null && !ringing && Doorbell(this).list().none { it.id == inUse.id }) {
+            setIntent(android.content.Intent(this, CallActivity::class.java))  // not the old intent, which would bring the removed doorbell back
+            videoSurface?.let { disconnect(); connect(it) }
+        }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {

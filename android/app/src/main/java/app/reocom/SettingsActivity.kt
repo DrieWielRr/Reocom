@@ -26,6 +26,9 @@ class SettingsActivity : Activity() {
             addView(Ui.button(this@SettingsActivity, getString(R.string.pair_phone), Ui.Kind.PRIMARY) {
                 startActivity(Intent(this@SettingsActivity, PairActivity::class.java))
             }, Ui.lp(context = this@SettingsActivity, top = 20))
+            addView(Ui.button(this@SettingsActivity, getString(R.string.manual_title), Ui.Kind.TONAL) {
+                startActivity(Intent(this@SettingsActivity, ManualCameraActivity::class.java))
+            }, Ui.lp(context = this@SettingsActivity, top = 10))
             addView(Ui.button(this@SettingsActivity, getString(R.string.history_title), Ui.Kind.TONAL) {
                 startActivity(Intent(this@SettingsActivity, HistoryActivity::class.java))
             }, Ui.lp(context = this@SettingsActivity, top = 10))

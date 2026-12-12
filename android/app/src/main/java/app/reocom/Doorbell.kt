@@ -15,6 +15,7 @@ class Doorbell(context: Context) {
     sealed class Result {
         class Found(val config: CameraConfig, val fromIntent: Boolean = false) : Result()
         class Failed(val reason: String) : Result()
+        class Choose(val cameras: List<CameraConfig>) : Result()  // the one asked for is gone and there are several: let the person pick
         object None : Result()
     }
 
@@ -23,9 +24,16 @@ class Doorbell(context: Context) {
         // A notification may carry several doorbells ("blob", "blob1", ...): all are remembered, the first is shown.
         val sent = packagesIn(intent)
         if (sent.isNotEmpty()) return sent.map { open(it, remember = true) }.let { results -> results.first() }
-        val id = intent?.getStringExtra(EXTRA_DOORBELL) ?: prefs.getString(LAST, null) ?: return Result.None
-        val pkg = packages()[id] ?: return Result.None
-        return open(pkg, remember = false).also { if (it is Result.Found) prefs.edit().putString(LAST, id).apply() }
+        val id = intent?.getStringExtra(EXTRA_DOORBELL) ?: prefs.getString(LAST, null)
+        val pkg = id?.let { packages()[it] }
+        if (id != null && pkg != null) return open(pkg, remember = false).also { if (it is Result.Found) prefs.edit().putString(LAST, id).apply() }
+        // Nothing asked for, or the doorbell that was last used has been removed: the only camera there is, or a choice.
+        val all = list()
+        return when (all.size) {
+            0 -> Result.None
+            1 -> { prefs.edit().putString(LAST, all[0].id).apply(); Result.Found(all[0]) }
+            else -> Result.Choose(all)
+        }
     }
 
     private fun packagesIn(intent: Intent?): List<String> {
@@ -35,6 +43,19 @@ class Doorbell(context: Context) {
 
     /** Every doorbell this phone can open, by name; packages it can no longer read are left out. */
     fun list(): List<CameraConfig> = packages().values.mapNotNull { (open(it, remember = false) as? Result.Found)?.config }.sortedBy { it.name.lowercase() }
+
+    /**
+     * Adds a camera by hand, without Home Assistant. It is kept like any other doorbell, sealed, with a key made on this phone
+     * (kept in the Keystore) instead of one shared with Home Assistant. Returns its id.
+     */
+    fun addManual(name: String, host: String, port: Int, user: String, password: String): String {
+        if (KeyVault.get(LOCAL_PHONE) == null) KeyVault.save(Sealed.Pairing(LOCAL_PHONE, ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }))
+        val id = "manual-" + ByteArray(6).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+        val sealed = Sealed.seal(KeyVault.get(LOCAL_PHONE)!!, LOCAL_PHONE, CameraConfig.manualJson(id, name, host, port, user, password))
+        val all = packages().toMutableMap().also { it[id] = sealed }
+        prefs.edit().putString(PACKAGES, JSONObject(all as Map<*, *>).toString()).putString(LAST, id).apply()
+        return id
+    }
 
     fun forget(id: String) {
         val all = packages().toMutableMap().also { it.remove(id) }
@@ -69,6 +90,7 @@ class Doorbell(context: Context) {
     companion object {
         const val EXTRA_PACKAGE = "blob"  // the sealed package, from a notification
         const val EXTRA_DOORBELL = "doorbell"  // a doorbell id, from the list
+        private const val LOCAL_PHONE = "local"  // the key id of cameras added by hand
         private const val MAX_SENT = 9
         private const val PACKAGES = "packages"
         private const val LAST = "last"

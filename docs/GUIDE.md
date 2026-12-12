@@ -10,6 +10,7 @@ Everything about installing, setting up and using Reocom. For a short overview s
 - [3. Install the app and pair it](#3-install-the-app-and-pair-it)
 - [4. Choose how a ring reaches your phone](#4-choose-how-a-ring-reaches-your-phone)
 - [Using the app](#using-the-app)
+- [Using the app without Home Assistant](#using-the-app-without-home-assistant)
 - [Quick options](#quick-options)
 - [Several phones, and "answered"](#several-phones-and-answered)
 - [History and Frigate](#history-and-frigate)
@@ -189,6 +190,28 @@ audio stream starts, so they only start once you answer.
 
 If the doorbell still holds the last talk session (after an app was killed) it refuses a new one for a
 little while. The app tries again by itself and says so; tapping the microphone icon tries at once.
+
+## Using the app without Home Assistant
+
+You do not need Home Assistant to use the call screen. In the app open *Settings* (the gear), choose
+**Add a camera** and fill in:
+
+- a **name**,
+- the camera's **address** (for example `192.168.1.20`),
+- the **port** (9000 is the one the Reolink protocol uses, and the default),
+- the **user** and **password** of a user on the camera. A normal (non-administrator) user is enough.
+
+The app opens the live video and two-way talk straight away, and the next time you open the app it
+shows that camera again. Cameras added by hand are listed under *Settings, Doorbells*, with a bin to remove
+them, next to the ones that came from Home Assistant.
+
+What you do not get, because it comes from Home Assistant: the ring screen and the sound, notifications,
+quick options, the history of rings and the Frigate link. You start the call yourself by opening the app. The
+address and login are kept on the phone, sealed with a key of its own that Android keeps (and nothing else
+sees). *Forget all doorbells and pairings* removes them too.
+
+If you remove the camera that is in use (the bin in *Settings*), the call screen leaves it at once. With one
+camera left it opens that one; with several it shows a list to pick from, with *Add a camera* below it.
 
 ## Quick options
 
