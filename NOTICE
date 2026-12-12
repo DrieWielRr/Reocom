@@ -1,0 +1,14 @@
+Reocom
+
+Reocom reuses code from:
+
+- Reolink Doorbell Intercom for Kiosk Satellite, Copyright 2026 patrick11994 (Apache-2.0)
+  https://github.com/patrick11994/ks-reolink-doorbell-intercom
+
+That project in turn credits reolink_aio (MIT) for knowledge of the Reolink Baichuan protocol and
+Scrypted for talking over the ONVIF audio backchannel.
+
+The app's ten chimes and ringtones (`android/app/src/main/res/raw/`) are royalty-free sounds supplied by the
+project owner; they need no attribution.
+
+Reolink is a trademark of its owner. Reocom is not affiliated with or endorsed by Reolink.

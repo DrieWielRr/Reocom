@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    .fade { animation: fade 1.5s ease-in-out infinite; }
+    .pulse { animation: pulse 1.6s ease-in-out infinite; }
+    @keyframes fade { 0%,100% { stroke-opacity: 1 } 50% { stroke-opacity: .15 } }
+    @keyframes pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.14) } }
+    @media (prefers-reduced-motion: reduce) { .fade, .pulse { animation: none } }
+  </style>
+  <path id="body" d="M94,36 H126 A16,16 0 0 1 142,52 V152 A16,16 0 0 1 126,168 H94 A16,16 0 0 1 78,152 V52 A16,16 0 0 1 94,36 Z" stroke="#9AA0A6"/>
+  <path id="lens" d="M96,76 A14,14 0 1 0 124,76 A14,14 0 1 0 96,76 Z" stroke="#9AA0A6"/>
+  <path id="button" d="M101,132 A9,9 0 1 0 119,132 A9,9 0 1 0 101,132 Z" stroke="#9AA0A6"/>
+  <path id="arc1" d="M171.51,75.51 A12,12 0 0 1 188.49,75.51" stroke="#9AA0A6" class="fade" style="animation-delay:0s"/>
+  <path id="arc2" d="M163.03,67.03 A24,24 0 0 1 196.97,67.03" stroke="#9AA0A6" class="fade" style="animation-delay:0.25s"/>
+  <path id="arc3" d="M154.54,58.54 A36,36 0 0 1 205.46,58.54" stroke="#9AA0A6" class="fade" style="animation-delay:0.5s"/>
+  <path id="dot" d="M177,84 A3,3 0 1 0 183,84 A3,3 0 1 0 177,84 Z" stroke="#9AA0A6"/>
+  <path id="slash" d="M156,40 L204,100" stroke="#EF5350"/>
+</svg>

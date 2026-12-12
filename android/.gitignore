@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+*.apk
+*.jks
+# your own release key and its passwords (see docs/GUIDE.md, "A signed release"):
+signing/
+*.keystore
+

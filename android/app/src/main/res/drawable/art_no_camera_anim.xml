@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/art_no_camera">
+    <target android:name="badge" android:animation="@animator/art_no_camera_badge" />
+</animated-vector>

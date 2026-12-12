@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0E1014</color>
+    <color name="surface">#171A21</color>
+    <color name="surface2">#20242D</color>
+    <color name="outline">#2B303B</color>
+    <color name="text">#E8EAED</color>
+    <color name="muted">#9AA0A6</color>
+    <color name="primary">#4FC3F7</color>
+    <color name="on_primary">#00131C</color>
+    <color name="green">#2E9E57</color>
+    <color name="red">#E5484D</color>
+    <color name="amber">#FFA726</color>
+</resources>

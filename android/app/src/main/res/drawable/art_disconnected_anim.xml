@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/art_disconnected">
+    <target android:name="arc1" android:animation="@animator/art_disconnected_arc1" />
+    <target android:name="arc2" android:animation="@animator/art_disconnected_arc2" />
+    <target android:name="arc3" android:animation="@animator/art_disconnected_arc3" />
+</animated-vector>

@@ -1,0 +1,234 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a doorbell",
+        "description": "Use a user on the doorbell for Reocom.\n\nTo change the doorbell's volumes and to play its recorded replies from Home Assistant, that user must be an **administrator** on the doorbell. Without it, Reocom still reports visits and alarms and notifies your phones, but the volumes and replies are not offered.\n\nThe phones need a doorbell user too, for live video and talk. A **normal** (non-administrator) user is enough, and is safer: it is sent, encrypted, to your phones, so a lost phone never holds an administrator password. Fill in the app user below; when it is empty the user above is sent instead.",
+        "data": {
+          "name": "Name",
+          "host": "Address",
+          "port": "Port",
+          "username": "User",
+          "password": "Password",
+          "app_username": "App user (optional)",
+          "app_password": "App password"
+        }
+      },
+      "silent": {
+        "title": "Nothing arrived",
+        "description": "No test message came in. Check the address in the doorbell's webhook settings, and that the doorbell can reach Home Assistant:\n\n`{url}`\n\nPress Submit to wait again."
+      },
+      "webhook": {
+        "title": "Tell the doorbell"
+      },
+      "heard": {
+        "title": "The doorbell was heard",
+        "description": "The doorbell was heard. Choose the phones that ring when someone is at the door. You can change this later under Configure.{admin_note}",
+        "data": {
+          "notify": "Phones"
+        }
+      },
+      "visitor": {
+        "title": "Check the doorbell button"
+      },
+      "visitor_silent": {
+        "title": "No press arrived",
+        "description": "The Visitor event did not come in. Check that it is switched on for the webhook in the doorbell's push settings, and that the push schedule is on. You can try again, or continue and check it later; until it works, nobody is notified when someone rings.",
+        "data": {
+          "action": "What now?"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The doorbell did not answer.",
+      "invalid_auth": "The doorbell refused this user or password.",
+      "invalid_app_auth": "The doorbell refused the app user or password."
+    },
+    "abort": {
+      "already_configured": "This doorbell is already added."
+    },
+    "progress": {
+      "waiting": "Step 1 of 2. In the doorbell's push settings, set this address as the webhook, then press the doorbell's test button. The doorbell may report an error; ignore it. This page continues when the test message arrives.\n\n`{url}`",
+      "waiting_visitor": "Step 2 of 2. The address works. Now make sure the **Visitor** event is switched on for the webhook in the doorbell's push settings, and press the doorbell button once. Nobody is notified during setup. This page continues when the press arrives."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Reocom",
+        "menu_options": {
+          "settings": "Phones and settings",
+          "pair": "Pair a phone",
+          "test_ring": "Send a test ring",
+          "quick": "Quick options"
+        }
+      },
+      "settings": {
+        "title": "Phones and settings",
+        "description": "Choose the phones that ring, and how.\n\n**Open the app straight away** launches Reocom on the phone with the ringing screen, no tap needed; it needs the *Display over other apps* permission for the Home Assistant app, which only you can allow on the phone.\n\n**Frigate** (optional): its address, like http://frigate.local:5000, and this camera's name there. The app then offers a link to the recording around each ring in its history.\n\n**Answered sensor** (optional): a sensor such as a door contact. When it turns on during a ring, every phone stops ringing and marks the ring as answered. The same happens when one phone answers.\n\nWebhook address to set in the doorbell's push settings:\n\n`{url}`",
+        "data": {
+          "notify": "Phones",
+          "scan_interval": "Read the doorbell's settings every (seconds)",
+          "ring_mode": "How a ring reaches the phones",
+          "frigate_url": "Frigate address (optional)",
+          "frigate_camera": "Camera name in Frigate",
+          "answered_sensor": "\"Answered\" sensor (optional)"
+        }
+      },
+      "pair": {
+        "title": "Pair a phone",
+        "description": "Choose the phone to pair with the Reocom app. This makes a new key, so a phone that was paired before has to be paired again.\n\nAlready paired: {paired}",
+        "data": {
+          "phone": "Phone"
+        }
+      },
+      "pair_show": {
+        "title": "Scan with the Reocom app",
+        "description": "Open the Reocom app on the phone, choose Pair this phone, and scan this code. Keep it private: it holds the key.\n\nWhen the app says it is paired, press Submit.\n\nIf scanning is not possible, paste this into the app instead:\n\n`{code}`",
+        "data": {
+          "qr_code": "Pairing code"
+        }
+      },
+      "pair_done": {
+        "title": "Send the doorbells?",
+        "description": "The phone is paired but does not know your doorbells yet.\n\n**Open the app on the phone** needs the Home Assistant app on that phone to have the *Display over other apps* permission. The first time, Android asks you to allow it on the phone; only you can do that. If you would rather not, send a notification and tap it.",
+        "menu_options": {
+          "open_app": "Open the app on the phone now",
+          "send_doorbells": "Send a notification instead",
+          "skip": "Not now"
+        }
+      },
+      "quick": {
+        "title": "Quick options",
+        "description": "Up to three shortcuts on the ringing and call screens, such as opening the gate or playing a reply. Choose one to change, or add one.",
+        "data": {
+          "slot": "Quick option"
+        }
+      },
+      "quick_edit": {
+        "title": "Quick option",
+        "description": "How it looks, and what kind it is. **Hold to confirm** makes the button need a long press, which suits anything that opens something.",
+        "data": {
+          "label": "Name",
+          "icon": "Icon",
+          "type": "What it does",
+          "hold": "Hold to confirm",
+          "remove": "Remove this option"
+        }
+      },
+      "quick_detail": {
+        "title": "What it does",
+        "description": "Choose the action to run, or the recorded reply to play. Replies need the doorbell user to be an administrator.",
+        "data": {
+          "action": "Action",
+          "reply": "Reply"
+        }
+      }
+    },
+    "abort": {
+      "no_phones": "No phones with the Home Assistant Companion app were found."
+    },
+    "error": {
+      "no_replies": "This doorbell has no recorded replies to choose from (or the user is not an administrator)."
+    }
+  },
+  "services": {
+    "test_ring": {
+      "name": "Send a test ring",
+      "description": "Rings the chosen phones as if the doorbell button was pressed.",
+      "fields": {
+        "doorbell": {
+          "name": "Doorbell",
+          "description": "The doorbell to ring for. All doorbells when empty."
+        }
+      }
+    },
+    "send_doorbells": {
+      "name": "Send the doorbells",
+      "description": "Sends the doorbells to paired phones, so the app knows them without waiting for a ring.",
+      "fields": {
+        "phone": {
+          "name": "Phone",
+          "description": "The notify service name of the phone, like mobile_app_my_phone. All paired phones when empty."
+        },
+        "open_app": {
+          "name": "Open the app",
+          "description": "Open the app on the phone straight away instead of sending a notification. Needs the Display over other apps permission for the Home Assistant app."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "visitor": {
+        "name": "Visitor"
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Volume"
+      },
+      "volume_speak": {
+        "name": "Speak volume"
+      },
+      "volume_doorbell": {
+        "name": "Doorbell volume"
+      },
+      "chime_volume": {
+        "name": "Chime volume"
+      },
+      "chime_silent": {
+        "name": "Silence chime for"
+      }
+    },
+    "select": {
+      "reply": {
+        "name": "Reply"
+      },
+      "chime_tone": {
+        "name": "{event} tone"
+      },
+      "chime_play": {
+        "name": "Play tone"
+      }
+    },
+    "switch": {
+      "chime_led": {
+        "name": "Chime light"
+      }
+    }
+  },
+  "selector": {
+    "visitor_action": {
+      "options": {
+        "retry": "Wait for a press again",
+        "skip": "Continue without checking"
+      }
+    },
+    "ring_mode": {
+      "options": {
+        "notify": "A notification to tap",
+        "open_app": "Open the app straight away",
+        "both": "Both: open the app, and also a notification"
+      }
+    },
+    "quick_icon": {
+      "options": {
+        "gate": "Gate",
+        "light": "Light",
+        "lock": "Lock",
+        "door": "Door",
+        "reply": "Reply",
+        "bell": "Bell",
+        "power": "Power",
+        "garage": "Garage"
+      }
+    },
+    "quick_type": {
+      "options": {
+        "action": "Run a Home Assistant action",
+        "reply": "Play a recorded reply"
+      }
+    }
+  }
+}

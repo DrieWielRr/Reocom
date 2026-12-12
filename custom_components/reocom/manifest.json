@@ -1,0 +1,20 @@
+{
+  "domain": "reocom",
+  "name": "Reocom",
+  "codeowners": [
+    "@DrieWielRr"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "webhook",
+    "http"
+  ],
+  "documentation": "https://github.com/DrieWielRr/Reocom",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/DrieWielRr/Reocom/issues",
+  "requirements": [
+    "reolink_aio"
+  ],
+  "version": "1.0.0"
+}
