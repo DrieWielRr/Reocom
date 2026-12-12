@@ -65,7 +65,7 @@
       },
       "settings": {
         "title": "Phones and settings",
-        "description": "Choose the phones that ring, and how.\n\n**Open the app straight away** launches Reocom on the phone with the ringing screen, no tap needed; it needs the *Display over other apps* permission for the Home Assistant app, which only you can allow on the phone.\n\n**Frigate** (optional): its address, like http://frigate.local:5000, and this camera's name there. The app then offers a link to the recording around each ring in its history.\n\n**Answered sensor** (optional): a sensor such as a door contact. When it turns on during a ring, every phone stops ringing and marks the ring as answered. The same happens when one phone answers.\n\nWebhook address to set in the doorbell's push settings:\n\n`{url}`",
+        "description": "Choose the phones that ring, and how.\n\n**Open the app straight away** launches Reocom on the phone with the ringing screen, no tap needed; it needs the *Display over other apps* permission for the Home Assistant app, which only you can allow on the phone.\n\n**Frigate** (optional): its address, like {frigate_example}, and this camera's name there. The app then offers a link to the recording around each ring in its history.\n\n**Answered sensor** (optional): a sensor such as a door contact. When it turns on during a ring, every phone stops ringing and marks the ring as answered. The same happens when one phone answers.\n\nWebhook address to set in the doorbell's push settings:\n\n`{url}`",
         "data": {
           "notify": "Phones",
           "scan_interval": "Read the doorbell's settings every (seconds)",

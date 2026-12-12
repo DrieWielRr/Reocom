@@ -276,7 +276,7 @@ class ReocomOptionsFlow(OptionsFlow):
                 )
             }
         )
-        return self.async_show_form(step_id="settings", data_schema=schema, description_placeholders={"url": webhook_url(self.hass, self.config_entry.data[CONF_WEBHOOK_ID])})
+        return self.async_show_form(step_id="settings", data_schema=schema, description_placeholders={"url": webhook_url(self.hass, self.config_entry.data[CONF_WEBHOOK_ID]), "frigate_example": "http://frigate.local:5000"})
 
     # --- Quick options: up to three shortcuts for the ringing and call screens ---
 
