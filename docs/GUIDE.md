@@ -60,7 +60,12 @@ only switch sensors in Home Assistant.
 
 ## 1. Install the integration
 
-**With HACS** (recommended):
+**With HACS** (recommended). The quick way is this button, which opens HACS on Reocom in your own Home
+Assistant (you give it the address of your instance the first time):
+
+[![Open your Home Assistant instance and show the repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=DrieWielRr&repository=Reocom&category=integration)
+
+Or by hand:
 
 1. In HACS, open the menu, choose *Custom repositories*, add `https://github.com/DrieWielRr/Reocom`
    as category *Integration*.

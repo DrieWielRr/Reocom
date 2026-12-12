@@ -50,7 +50,9 @@ enough that they have often left. Reocom does one thing: from the ring to talkin
 
 1. **Integration:** in HACS add this repository as a custom repository (category *Integration*),
    install **Reocom**, restart Home Assistant, then add the **Reocom** integration under *Settings,
-   Devices & services* and follow the two steps.
+   Devices & services* and follow the two steps. The button below does the first part for you:
+
+   [![Open your Home Assistant instance and show the repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=DrieWielRr&repository=Reocom&category=integration)
 2. **App:** download the APK from the [latest release](../../releases/latest) and install it. The app
    can check for newer releases by itself.
 3. **Pair:** in the integration's *Configure*, choose *Pair a phone*, then scan the code in the app.
