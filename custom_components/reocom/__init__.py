@@ -19,8 +19,10 @@ from .answered import track_sensor
 from .app_channel import async_setup_app_channel
 from .common import DoorbellReply, parse_alarm
 from .coordinator import ReocomCoordinator
+from .issues import remove_login_issue, update_login_issue
 from .keys import PhoneKeys
 from .ring import async_ring, async_send_doorbells
+from .snapshot import SnapshotView
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -34,6 +36,10 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     await keys.async_load()
     hass.data[DOMAIN] = {"keys": keys}
     hass.data[DOMAIN]["app_webhook"] = await async_setup_app_channel(hass)
+    try:
+        hass.http.register_view(SnapshotView())
+    except RuntimeError as err:  # a router that was frozen before this was set up: only the notification's picture is lost
+        _LOGGER.warning("The snapshot address could not be registered, notifications will not show the picture: %s", err)
 
     async def handle_test_ring(call: ServiceCall) -> None:
         entries = hass.config_entries.async_loaded_entries(DOMAIN)
@@ -75,6 +81,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ReocomConfigEntry) -> bo
 
     webhook.async_register(hass, DOMAIN, entry.data[CONF_NAME], entry.data[CONF_WEBHOOK_ID], handle_webhook, local_only=True)
     track_sensor(hass, entry)
+    update_login_issue(hass, entry, bool(coordinator.api.is_admin))
+    # Older versions wrote the snapshot to www/reocom, where anyone could fetch it: take that file away.
+    await hass.async_add_executor_job(_remove_snapshot, Path(hass.config.path("www", SNAPSHOT_DIR, f"{entry.entry_id}.jpg")))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))
     return True
@@ -103,4 +112,6 @@ def _remove_snapshot(path: Path) -> None:
 async def async_remove_entry(hass: HomeAssistant, entry: ReocomConfigEntry) -> None:
     """The doorbell is deleted: take away what it left behind (its snapshot, and what it remembers of its last ring)."""
     hass.data.get(DOMAIN, {}).get("rings", {}).pop(entry.entry_id, None)
+    hass.data.get(DOMAIN, {}).get("snapshots", {}).pop(entry.entry_id, None)
+    remove_login_issue(hass, entry)
     await hass.async_add_executor_job(_remove_snapshot, Path(hass.config.path("www", SNAPSHOT_DIR, f"{entry.entry_id}.jpg")))

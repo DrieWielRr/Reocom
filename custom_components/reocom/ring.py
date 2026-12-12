@@ -5,13 +5,12 @@ from __future__ import annotations
 import json
 import logging
 import time
-from pathlib import Path
-
 from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
 
 from .answered import start_ring
 from .crypto import seal
+from .snapshot import store_snapshot
 from .quick import base_url, frigate_view, public_view
 from .keys import PhoneKeys
 from .const import (
@@ -30,7 +29,6 @@ from .const import (
     DEFAULT_RING_MODE,
     DOMAIN,
     EVENT_RING,
-    SNAPSHOT_DIR,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -42,15 +40,25 @@ def intent_uri(*packages: str) -> str:
     return f"intent:#Intent;package={APP_PACKAGE};component={APP_ACTIVITY};{extras};end"
 
 
+def phone_login(entry: ConfigEntry) -> tuple[str, str, str]:
+    """The doorbell login the phones get: user, password and where it comes from ("app" user, or the "main" user of the setup).
+
+    An app user set later under Configure wins over the one from the setup.
+    """
+    for source in (entry.options, entry.data):
+        if source.get(CONF_APP_USERNAME) and source.get(CONF_APP_PASSWORD):
+            return source[CONF_APP_USERNAME], source[CONF_APP_PASSWORD], "app"
+    return entry.data[CONF_USERNAME], entry.data[CONF_PASSWORD], "main"
+
+
 def build_package(hass: HomeAssistant, entry: ConfigEntry, ring: bool = False, ring_id: str = "") -> bytes:
     """What the app needs to know about this doorbell, as JSON; it is sealed per phone before it is sent.
 
     The camera user is the normal "app" user when one was set up, never the administrator. With `ring`, the app rings
     (sound, vibration, slide to answer) instead of opening the call at once.
     """
+    user, password, _ = phone_login(entry)
     data = entry.data
-    user = data.get(CONF_APP_USERNAME) or data[CONF_USERNAME]
-    password = data.get(CONF_APP_PASSWORD) if data.get(CONF_APP_USERNAME) else data[CONF_PASSWORD]
     return json.dumps(
         {
             "v": 1,
@@ -72,11 +80,6 @@ def build_package(hass: HomeAssistant, entry: ConfigEntry, ring: bool = False, r
     ).encode()
 
 
-def _save_snapshot(path: Path, data: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
-
-
 async def async_ring(hass: HomeAssistant, entry: ConfigEntry, kind: str) -> None:
     """Handle one ring of the doorbell of this entry."""
     name = entry.data[CONF_NAME]
@@ -85,10 +88,8 @@ async def async_ring(hass: HomeAssistant, entry: ConfigEntry, kind: str) -> None
     image = None
     data = await entry.runtime_data.async_snapshot()
     if data:
-        # Served from /local without a login: the Companion app fetches it on its own.
-        path = Path(hass.config.path("www", SNAPSHOT_DIR, f"{entry.entry_id}.jpg"))
-        await hass.async_add_executor_job(_save_snapshot, path, data)
-        image = f"/local/{SNAPSHOT_DIR}/{entry.entry_id}.jpg?t={int(time.time())}"
+        # Kept in memory and shown from an address that needs a login: the Companion app sends its own.
+        image = f"{store_snapshot(hass, entry.entry_id, data)}?t={int(time.time())}"
 
     package = build_package(hass, entry, ring=True, ring_id=start_ring(hass, entry))
     mode = entry.options.get(CONF_RING_MODE, DEFAULT_RING_MODE)

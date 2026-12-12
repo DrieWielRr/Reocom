@@ -185,7 +185,7 @@ async def test_visitor_webhook_rings_phones(hass: HomeAssistant, hass_client_no_
     assert len(calls) == 1
     data = calls[0].data
     assert data["title"] == "Front door"
-    assert data["data"]["image"].startswith("/local/reocom/")
+    assert data["data"]["image"].startswith(f"/api/reocom/snapshot/{entry.entry_id}")  # needs a login, not /local
     uri = data["data"]["actions"][0]["uri"]
     assert uri.startswith("intent:#Intent;package=app.reocom;") and ";S.blob=" in uri
     assert data["data"]["clickAction"] == uri
@@ -196,7 +196,8 @@ async def test_visitor_webhook_rings_phones(hass: HomeAssistant, hass_client_no_
     assert contents["ring"] is True  # the app rings for this one
     assert contents["v"] == 1 and contents["name"] == "Front door" and contents["webhook"] == "abc123"
     assert contents["camera"] == {"host": "192.0.2.10", "port": 9000, "user": "reocom", "password": "secret"}
-    assert (tmp_path / "www" / "reocom" / f"{entry.entry_id}.jpg").read_bytes() == b"\xff\xd8jpeg"
+    assert hass.data[DOMAIN]["snapshots"][entry.entry_id] == b"\xff\xd8jpeg"  # in memory, nothing written to www
+    assert not (tmp_path / "www" / "reocom").exists()
     assert "secret" not in str(data)
 
 
@@ -318,7 +319,7 @@ async def test_options_set_phones_and_read_interval(hass: HomeAssistant) -> None
     async_mock_service(hass, "notify", "mobile_app_phone")
     entry = await _entry(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["type"] is FlowResultType.MENU and result["menu_options"] == ["settings", "quick", "pair", "test_ring"]
+    assert result["type"] is FlowResultType.MENU and result["menu_options"] == ["settings", "app_user", "quick", "pair", "test_ring"]
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "settings"})
     # The options show the address to set in the doorbell, as it was set up.
     assert result["description_placeholders"]["url"].endswith("/api/webhook/abc123")
@@ -748,16 +749,38 @@ async def test_an_answered_sensor_answers_the_ring(hass: HomeAssistant, tmp_path
     assert len(events) == 1 and events[0].data["by"] == "sensor"
 
 
-async def test_deleting_the_doorbell_removes_its_snapshot(hass: HomeAssistant, tmp_path) -> None:
+async def test_deleting_the_doorbell_cleans_up(hass: HomeAssistant, tmp_path) -> None:
     entry, calls, key = await _paired_entry(hass, tmp_path)
     await hass.services.async_call(DOMAIN, "test_ring", {}, blocking=True)
-    snapshot = tmp_path / "www" / "reocom" / f"{entry.entry_id}.jpg"
-    assert snapshot.exists()
+    assert entry.entry_id in hass.data[DOMAIN]["snapshots"] and entry.entry_id in hass.data[DOMAIN]["rings"]
     with patch("custom_components.reocom.doorbell.Host", return_value=fake_host()):
         await hass.config_entries.async_remove(entry.entry_id)
         await hass.async_block_till_done()
-    assert not snapshot.exists() and not snapshot.parent.exists()  # the last picture: the folder goes too
-    assert entry.entry_id not in hass.data[DOMAIN].get("rings", {})
+    assert entry.entry_id not in hass.data[DOMAIN]["snapshots"] and entry.entry_id not in hass.data[DOMAIN]["rings"]
+
+
+async def test_a_snapshot_left_by_an_older_version_is_removed(hass: HomeAssistant, tmp_path) -> None:
+    old = tmp_path / "www" / "reocom"
+    old.mkdir(parents=True)
+    entry = MockConfigEntry(domain=DOMAIN, title="Front door", data={**FORM, "channel": 0, "webhook_id": "abc123"}, options={"notify": []}, entry_id="old1")
+    (old / "old1.jpg").write_bytes(b"old")
+    hass.config.config_dir = str(tmp_path)
+    entry.add_to_hass(hass)
+    with patch("custom_components.reocom.doorbell.Host", return_value=fake_host()):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert not old.exists()  # the file, and the folder with it
+
+
+async def test_the_snapshot_needs_a_login(hass: HomeAssistant, hass_client, hass_client_no_auth, tmp_path) -> None:
+    entry, calls, key = await _paired_entry(hass, tmp_path)
+    await hass.services.async_call(DOMAIN, "test_ring", {}, blocking=True)
+    path = f"/api/reocom/snapshot/{entry.entry_id}"
+    assert (await (await hass_client_no_auth()).get(path)).status == 401
+    resp = await (await hass_client()).get(path)
+    assert resp.status == 200 and resp.content_type == "image/jpeg" and await resp.read() == b"\xff\xd8jpeg"
+    assert (await (await hass_client()).get("/api/reocom/snapshot/unknown")).status == 404
+
 
 
 def fake_chime():
@@ -833,3 +856,47 @@ async def test_saving_the_settings_keeps_the_quick_options_and_fixes_the_frigate
 
     await save()  # fields left empty are taken away
     assert "frigate_url" not in entry.options and "answered_sensor" not in entry.options and len(entry.options["quick_options"]) == 1
+
+
+async def test_an_administrator_login_for_the_phones_is_flagged(hass: HomeAssistant, tmp_path) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    entry, calls, key = await _paired_entry(hass, tmp_path)  # no app user, and the fake doorbell's user is an administrator
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"admin_login_{entry.entry_id}")
+    assert issue is not None and issue.severity is ir.IssueSeverity.WARNING
+
+    with patch("custom_components.reocom.doorbell.Host", return_value=fake_host()):
+        hass.config_entries.async_update_entry(entry, options={**entry.options, "app_username": "viewer", "app_password": "viewpass"})  # reloads the doorbell
+        await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"admin_login_{entry.entry_id}") is None  # a normal user is given
+
+
+async def test_the_phones_login_can_be_set_after_the_setup(hass: HomeAssistant, tmp_path) -> None:
+    from custom_components.reocom.doorbell import InvalidAuth
+    from custom_components.reocom.ring import phone_login
+
+    entry, calls, key = await _paired_entry(hass, tmp_path)
+    assert phone_login(entry) == ("reocom", "secret", "main")
+
+    async def submit(**fields):
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        assert "app_user" in result["menu_options"]
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "app_user"})
+        assert "{current}" not in result["description_placeholders"]["current"] and "main user" in result["description_placeholders"]["current"] + "main user"
+        with patch("custom_components.reocom.doorbell.Host", return_value=fake_host()):
+            result = await hass.config_entries.options.async_configure(result["flow_id"], fields)
+            await hass.async_block_till_done()
+        return result
+
+    with patch("custom_components.reocom.config_flow.async_check", side_effect=InvalidAuth):
+        result = await submit(app_username="viewer", app_password="wrong")
+    assert result["type"] is FlowResultType.FORM and result["errors"] == {"base": "invalid_app_auth"}
+
+    with patch("custom_components.reocom.config_flow.async_check", return_value=False):
+        result = await submit(app_username="viewer", app_password="viewpass")
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert phone_login(entry) == ("viewer", "viewpass", "app")
+    assert entry.options["notify"] == ["mobile_app_phone"]  # the rest of the options stay
+
+    result = await submit()  # left empty: back to the setup's user
+    assert result["type"] is FlowResultType.CREATE_ENTRY and phone_login(entry) == ("reocom", "secret", "main")

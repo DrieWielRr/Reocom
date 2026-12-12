@@ -58,9 +58,10 @@
         "title": "Reocom",
         "menu_options": {
           "settings": "Phones and settings",
+          "app_user": "Phone login",
+          "quick": "Quick options",
           "pair": "Pair a phone",
-          "test_ring": "Send a test ring",
-          "quick": "Quick options"
+          "test_ring": "Send a test ring"
         }
       },
       "settings": {
@@ -123,13 +124,23 @@
           "action": "Action",
           "reply": "Reply"
         }
+      },
+      "app_user": {
+        "title": "Phone login",
+        "description": "The phones need a user of the doorbell for live video and talk, and the doorbell's login goes to them (encrypted). Give them a **normal** user, not an administrator, so a lost phone never holds an administrator password.\n\nRight now the phones get {current}.\n\nLeave the user empty to go back to what the setup gave.",
+        "data": {
+          "app_username": "User for the phones",
+          "app_password": "Password"
+        }
       }
     },
     "abort": {
       "no_phones": "No phones with the Home Assistant Companion app were found."
     },
     "error": {
-      "no_replies": "This doorbell has no recorded replies to choose from (or the user is not an administrator)."
+      "no_replies": "This doorbell has no recorded replies to choose from (or the user is not an administrator).",
+      "invalid_app_auth": "The doorbell refused this user or password.",
+      "cannot_connect": "The doorbell did not answer."
     }
   },
   "services": {
@@ -229,6 +240,12 @@
         "action": "Run a Home Assistant action",
         "reply": "Play a recorded reply"
       }
+    }
+  },
+  "issues": {
+    "admin_login": {
+      "title": "The phones get an administrator login for {name}",
+      "description": "The phones of the doorbell {name} receive the login of its main user, who is an administrator on the doorbell. If a phone is lost, so is that password. Give the phones a normal user instead: Settings, Devices & services, Reocom, Configure, Phone login."
     }
   }
 }

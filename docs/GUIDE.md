@@ -53,7 +53,9 @@ only switch sensors in Home Assistant.
     phone never holds an administrator password. Live video and two-way talk work with a normal user.
 
   You can start with one user. If you leave the "app user" empty during setup, the main user is sent
-  to the phones.
+  to the phones, and Home Assistant shows a warning under *Settings, Repairs* for as long as that user
+  is an administrator. You can give the phones a normal user later under **Configure, Phone login**
+  (leave it empty to go back to the setup's user).
 - **Android 8.0 or newer** on the phone.
 - **Away from home:** Reolink's own protocols are not encrypted, so use a VPN to reach the doorbell and
   Home Assistant from outside. Reocom does not open anything to the internet.
@@ -131,7 +133,7 @@ You can also use the `reocom.send_doorbells` service at any time.
 ## 4. Choose how a ring reaches your phone
 
 In the doorbell's **Configure** (the gear next to the doorbell in the integration page) there are four
-entries: *Phones and settings*, *Quick options*, *Pair a phone* and *Send a test ring*.
+entries: *Phones and settings*, *Phone login*, *Quick options*, *Pair a phone* and *Send a test ring*.
 
 <img src="screenshots/ha-menu.png" alt="The Configure menu" width="380">
 
@@ -250,14 +252,17 @@ The integration creates these (the ones marked * need the administrator user):
   light*, *Silence chime for* (minutes, up to 12 hours, 0 ends the silence), a tone select for every
   kind of event (*Visitor tone*, *Motion tone* and so on, including off) and *Play tone*, which plays
   a melody on the chime. A chime that is out of reach shows as unavailable.
-- Deleting the doorbell removes its snapshot (and the `www/reocom` folder when it was the last one).
+- Deleting the doorbell removes what it remembers of its last ring.
 
 ![The doorbell device](screenshots/ha-doorbell.png)
 
 ![The chime device](screenshots/ha-chime.png)
 
-The snapshot of the last ring is kept as `www/reocom/<doorbell id>.jpg`, one file per doorbell, overwritten
-by the next ring.
+The snapshot of the last ring is kept in memory, one picture per doorbell, replaced by the next ring. The
+notification shows it from `/api/reocom/snapshot/<doorbell id>`, an address that needs a login to Home
+Assistant (the Companion app sends its own). Nothing is written to the `www` folder, whose files anyone who can
+reach Home Assistant can fetch without logging in. (Version 1.0.0 did write `www/reocom/<id>.jpg`; the
+newer version removes that file by itself.)
 
 ## Events and services
 
@@ -306,8 +311,8 @@ HACS.
 
 - **Pairing** makes a random 256-bit key, held by the integration and by the phone (in the Android
   Keystore). Both directions use AES-256-GCM with it.
-- **Home Assistant to phone:** the notification carries a title, the snapshot and one encrypted
-  package with the doorbell's address and login, the quick options (how to draw them, never what they
+- **Home Assistant to phone:** the notification carries a title, the snapshot (from an address that needs
+  a login) and one encrypted package with the doorbell's address and login, the quick options (how to draw them, never what they
   do), the ring's id and the Frigate address. Nothing readable about the doorbell is in the notification
   itself.
 - **Phone to Home Assistant:** a message ("option 2 was pressed", "I answered", "was it answered?") is
@@ -315,7 +320,17 @@ HACS.
   cannot decrypt, what is older than two minutes and what it has seen before. The webhook addresses
   accept calls from the local network only.
 - **Passwords** live in Home Assistant's config entry, like any integration's. Use a normal user as the
-  *app user* so phones never hold an administrator password.
+  *app user* (Home Assistant warns while the phones get an administrator login) so phones never hold an
+  administrator password.
+- **Network.** Reocom is made for a doorbell and a Home Assistant that are on your own network, reached from
+  outside through a VPN. Do not expose the doorbell or Home Assistant's `/api/webhook` addresses to the internet.
+  The doorbell is reached over plain HTTP by default; if you point the integration at an HTTPS port, the
+  certificate is not verified, because these doorbells use self-signed ones (Home Assistant's own Reolink
+  integration does the same). The app talks to the doorbell with Reolink's own protocol, which is not encrypted.
+- **Quick options on the lock screen.** The ring screen is shown over the lock screen, and its quick options
+  work there on purpose: the screen only appears when someone rang the doorbell, and what a quick option
+  does is entirely your choice in Home Assistant. If an action is too sensitive for that, leave it out of
+  the quick options, or make it a *hold to confirm* one.
 - The history, pictures and keys stay on the phone. Reocom has no server and sends nothing anywhere but
   to your Home Assistant, your doorbell and (for updates) GitHub.
 

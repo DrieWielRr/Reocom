@@ -15,6 +15,7 @@ from .common import DoorbellReply, ring_kind
 from .crypto import pairing_code
 from .ring import async_ring, async_send_doorbells
 from .quick import normalize_url
+from .ring import phone_login
 from .const import (
     CONF_APP_PASSWORD,
     CONF_APP_USERNAME,
@@ -247,7 +248,7 @@ class ReocomOptionsFlow(OptionsFlow):
         self._draft: dict[str, Any] = {}
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["settings", "quick", "pair", "test_ring"])
+        return self.async_show_menu(step_id="init", menu_options=["settings", "app_user", "quick", "pair", "test_ring"])
 
     async def async_step_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
@@ -277,6 +278,39 @@ class ReocomOptionsFlow(OptionsFlow):
             }
         )
         return self.async_show_form(step_id="settings", data_schema=schema, description_placeholders={"url": webhook_url(self.hass, self.config_entry.data[CONF_WEBHOOK_ID]), "frigate_example": "http://frigate.local:5000"})
+
+    # --- The doorbell login the phones get ---
+
+    async def async_step_app_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Give the phones a normal (non-administrator) user of the doorbell, or change it, after the setup."""
+        entry = self.config_entry
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            user = (user_input.get(CONF_APP_USERNAME) or "").strip()
+            password = user_input.get(CONF_APP_PASSWORD) or ""
+            options = {k: v for k, v in entry.options.items() if k not in (CONF_APP_USERNAME, CONF_APP_PASSWORD)}
+            if not user:
+                return self.async_create_entry(data=options)  # back to what the setup gave
+            if not password:
+                errors["base"] = "invalid_app_auth"
+            else:
+                try:
+                    await async_check(self.hass, entry.data[CONF_HOST], entry.data[CONF_PORT], user, password)
+                except InvalidAuth:
+                    errors["base"] = "invalid_app_auth"
+                except CannotConnect:
+                    errors["base"] = "cannot_connect"
+                else:
+                    return self.async_create_entry(data={**options, CONF_APP_USERNAME: user, CONF_APP_PASSWORD: password})
+        user, _password, source = phone_login(entry)
+        schema = vol.Schema(
+            {
+                vol.Optional(CONF_APP_USERNAME, description={"suggested_value": user if source == "app" else ""}): str,
+                vol.Optional(CONF_APP_PASSWORD): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+            }
+        )
+        current = f"the app user {user}" if source == "app" else f"the main user {user}, as given in the setup"
+        return self.async_show_form(step_id="app_user", data_schema=schema, errors=errors, description_placeholders={"current": current})
 
     # --- Quick options: up to three shortcuts for the ringing and call screens ---
 
