@@ -2,6 +2,8 @@
 
 Answer your Reolink video doorbell from your Android phone, seconds after it rings.
 
+*Reocom* is short for **Reo**link Inter**com**: your phone becomes the intercom for your Reolink doorbell.
+
 ![The ring screen, the quick options, the call screen and the ring history](docs/screenshots/overview.png)
 
 Reocom is two parts in one repository:
@@ -10,6 +12,10 @@ Reocom is two parts in one repository:
   two-way talk, and shortcuts for opening the gate, switching a light or playing a recorded reply.
 - **A Home Assistant integration** (installed with HACS) that hears the doorbell, rings your phones
   and runs whatever you attach to the shortcuts.
+
+And in Home Assistant, where you set it all up:
+
+![The chime device, the Configure menu and a quick option in Home Assistant](docs/screenshots/ha-overview.png)
 
 ## Why
 

@@ -69,10 +69,17 @@ only switch sensors in Home Assistant.
 **By hand:** copy the `custom_components/reocom` folder of this repository into the
 `custom_components` folder of your Home Assistant configuration, and restart Home Assistant.
 
+Once a doorbell is added, the integration shows up like this under *Settings, Devices & services*,
+with the doorbell and its chime as devices:
+
+![The Reocom integration in Home Assistant](screenshots/ha-integration.png)
+
 ## 2. Add your doorbell
 
 In Home Assistant go to *Settings, Devices & services, Add integration* and choose **Reocom**. Setup
 has two steps.
+
+<img src="screenshots/ha-add.png" alt="The form for adding a doorbell" width="380" align="right">
 
 **The form.** Give the doorbell a name, its address (and port, 80 by default) and the user and
 password of the doorbell's administrator. Optionally fill in the **app user**: a normal user on the
@@ -114,9 +121,19 @@ The phone is paired but does not know your doorbells yet. Home Assistant offers 
 
 You can also use the `reocom.send_doorbells` service at any time.
 
+<img src="screenshots/ha-pair.png" alt="Choosing the phone to pair" width="380">
+
 ## 4. Choose how a ring reaches your phone
 
-In the doorbell's **Configure** under **Phones and settings**:
+In the doorbell's **Configure** (the gear next to the doorbell in the integration page) there are four
+entries: *Phones and settings*, *Quick options*, *Pair a phone* and *Send a test ring*.
+
+<img src="screenshots/ha-menu.png" alt="The Configure menu" width="380">
+
+Under **Phones and settings** you choose the phones and how a ring reaches them (the same form holds the
+Frigate and Answered sensor fields described further on):
+
+<img src="screenshots/ha-settings.png" alt="Phones and settings" width="380">
 
 | Mode | What happens |
 |---|---|
@@ -185,6 +202,10 @@ A recorded reply plays on the doorbell's speaker, which the doorbell only does w
 open. The app lets go of its own talk channel when you press a reply and opens it again after about nine
 seconds.
 
+The editor in Home Assistant, and the result on the phone:
+
+<img src="screenshots/ha-quick.png" alt="The list of quick options" width="300"> <img src="screenshots/ha-quick-edit.png" alt="Editing a quick option" width="300">
+
 ![The quick options](screenshots/quick-options.png)
 
 ## Several phones, and "answered"
@@ -225,6 +246,10 @@ The integration creates these (the ones marked * need the administrator user):
   kind of event (*Visitor tone*, *Motion tone* and so on, including off) and *Play tone*, which plays
   a melody on the chime. A chime that is out of reach shows as unavailable.
 - Deleting the doorbell removes its snapshot (and the `www/reocom` folder when it was the last one).
+
+![The doorbell device](screenshots/ha-doorbell.png)
+
+![The chime device](screenshots/ha-chime.png)
 
 The snapshot of the last ring is kept as `www/reocom/<doorbell id>.jpg`, one file per doorbell, overwritten
 by the next ring.
